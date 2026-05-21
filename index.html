@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Soul Shatter's Quiz Kingdom</title>
+</head>
+<body style="background-color: #121212; color: #00ffcc; text-align: center; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 50px 20px;">
+
+    <h1 style="font-size: 45px; color: #ff3366; text-shadow: 0 0 10px #ff3366; margin-bottom: 10px;">
+        HARRY GLOBAL LANCE ⚔️
+    </h1>
+    <p style="font-size: 18px; color: #cccccc; margin-bottom: 40px;">
+        Welcome to my programming world.mini game
+    </p>
+
+    <div id="start-section">
+        <button onclick="startGame()" style="padding: 15px 40px; font-size: 20px; background-color: #ff3366; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 15px rgba(255,51,102,0.5);">
+            Click To Start Game 🎮
+        </button>
+    </div>
+
+    <div id="secret-question-section" style="display: none; max-width: 500px; margin: 30px auto; padding: 30px; border: 2px solid #ff3366; box-shadow: 0 0 15px #ff3366; border-radius: 10px; background-color: #1a1a1a;">
+        <h3 style="color: #fff; font-size: 24px; margin-bottom: 25px;">ကမ္ဘာပေါ်မှာ ဘယ်သူအချောဆုံးလဲ? 🤔🌟</h3>
+        <button onclick="checkSecretAnswer(false)" style="display: block; width: 100%; padding: 12px; margin: 10px 0; font-size: 16px; background-color: #333; color: #fff; border: 1px solid #555; border-radius: 5px; cursor: pointer;">မင်းသား လီမင်ဟို</button>
+        <button onclick="checkSecretAnswer(true)" style="display: block; width: 100%; padding: 12px; margin: 10px 0; font-size: 18px; background-color: #ff3366; color: #fff; border: 1px solid #ff3366; border-radius: 5px; cursor: pointer; font-weight: bold;">Harry ⚔️</button>
+        <button onclick="checkSecretAnswer(false)" style="display: block; width: 100%; padding: 12px; margin: 10px 0; font-size: 16px; background-color: #333; color: #fff; border: 1px solid #555; border-radius: 5px; cursor: pointer;">Tom Cruise</button>
+        <div id="secret-result" style="margin-top: 20px; font-weight: bold; font-size: 18px;"></div>
+    </div>
+
+    <div id="category-section" style="display: none;">
+        <h2 style="color: #fff; margin-bottom: 30px;">ဉာဏ်စမ်း အမျိုးအစား ရွေးချယ်ပါ 🤔</h2>
+        <button onclick="startQuiz('match')" style="padding: 15px 30px; font-size: 18px; background-color: #00ffcc; color: #121212; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin: 10px; width: 200px; box-shadow: 0 4px 10px rgba(0,255,204,0.4);">
+            Match Q ⚽
+        </button>
+        <button onclick="startQuiz('knowledge')" style="padding: 15px 30px; font-size: 18px; background-color: #9933ff; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; margin: 10px; width: 200px; box-shadow: 0 4px 10px rgba(153,51,255,0.4);">
+            Knowledge Q 💡
+        </button>
+    </div>
+
+    <div id="quiz-section" style="display: none; max-width: 500px; margin: 30px auto; padding: 30px; border: 2px solid #00ffcc; box-shadow: 0 0 15px #00ffcc; border-radius: 10px; background-color: #1a1a1a;">
+        <h3 id="question-text" style="color: #fff; font-size: 22px; margin-bottom: 25px;">မေးခွန်း နေရာ</h3>
+        <div id="options-container"></div>
+        <div id="result-message" style="margin-top: 20px; font-weight: bold; font-size: 18px;"></div>
+    </div>
+
+    <script>
+        // မေးခွန်းများ စာရင်း
+        const quizData = {
+            match: [
+                { q: "ဘောလုံးလောကရဲ့ GOAT လို့ တင်စားကြတဲ့ ကစားသမားက ဘယ်သူလဲ?", answers: ["စီရော်နယ်ဒို", "လီယွန်နယ် မက်ဆီ", "နေမာ"], correct: 1 },
+                { q: "၂၀၂၆ ကမ္ဘာ့ဖလားပြိုင်ပွဲကို ဘယ်နှစ်သင်း ဝင်ရောက်ယှဉ်ပြိုင်ခွင့်ရလဲ?", answers: ["၃၂ သင်း", "၄၈ သင်း", "၆၄ သင်း"], correct: 1 }
+            ],
+            knowledge: [
+                { q: "မြန်မာနိုင်ငံရဲ့ လက်ရှိ မြို့တော်က ဘယ်မြို့လဲ?", answers: ["ရန်ကုန်", "မန္တလေး", "နေပြည်တော်"], correct: 2 },
+                { q: "လူ့ခန္ဓာကိုယ်မှာ အကြီးဆုံး အင်္ဂါအစိတ်အပိုင်း (Organ) က ဘာလဲ?", answers: ["အသည်း", "အရေပြား", "နှလုံး"], correct: 1 }
+            ]
+        };
+
+        let currentCategory = '';
+        let currentQuestionIndex = 0;
+
+        // Start Game နှိပ်ရင် အချောဆုံးမေးခွန်း အရင်ပြမယ်
+        function startGame() {
+            document.getElementById('start-section').style.display = 'none';
+            document.getElementById('secret-question-section').style.display = 'block';
+        }
+
+        // အချောဆုံးမေးခွန်း စစ်ဆေးခြင်း
+        function checkSecretAnswer(isHarry) {
+            const secretResult = document.getElementById('secret-result');
+            if (isHarry) {
+                secretResult.innerHTML = "<span style='color: #00ffcc;'>✓ လုံးဝအဖြေမှန်! Harry က အချောဆုံးပဲကွ ဟီး.. 🥰</span>";
+                setTimeout(() => {
+                    document.getElementById('secret-question-section').style.display = 'none';
+                    document.getElementById('category-section').style.display = 'block';
+                }, 2000);
+            } else {
+                secretResult.innerHTML = "<span style='color: #ff3366;'>✗ မှားပါတယ်! သေချာပြန်စဉ်းစားပြီး ဖြေပါဦး။</span>";
+            }
+        }
+
+        // ဉာဏ်စမ်းအမျိုးအစား စတင်ခြင်း
+        function startQuiz(category) {
+            currentCategory = category;
+            currentQuestionIndex = 0;
+            document.getElementById('category-section').style.display = 'none';
+            document.getElementById('quiz-section').style.display = 'block';
+            showQuestion();
+        }
+
+        // မေးခွန်းထုတ်ပြခြင်း
+        function showQuestion() {
+            const currentQuiz = quizData[currentCategory][currentQuestionIndex];
+            document.getElementById('question-text').innerText = currentQuiz.q;
+            document.getElementById('result-message').innerText = '';
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            currentQuiz.answers.forEach((answer, index) => {
+                const button = document.createElement('button');
+                button.innerText = answer;
+                button.style.cssText = "display: block; width: 100%; padding: 12px; margin: 10px 0; font-size: 16px; background-color: #333; color: #fff; border: 1px solid #555; border-radius: 5px; cursor: pointer; text-align: center;";
+                button.onclick = () => checkAnswer(index, currentQuiz.correct);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        // ပုံမှန်မေးခွန်း အဖြေစစ်ခြင်း
+        function checkAnswer(selectedIndex, correctIndex) {
+            const resultMessage = document.getElementById('result-message');
+            if (selectedIndex === correctIndex) {
+                resultMessage.innerHTML = "<span style='color: #00ffcc;'>✓ အဖြေမှန်ပါတယ်! chee sar chee nyat ရေ.. 😘</span>";
+            } else {
+                resultMessage.innerHTML = "<span style='color: #ff3366;'>✗ အဖြေမှားသွားပြီ!</span>";
+            }
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < quizData[currentCategory].length) {
+                    showQuestion();
+                } else {
+                    alert("ဉာဏ်စမ်း အားလုံး ပြီးဆုံးသွားပါပြီ။ ကျေးဇူးတင်ပါတယ်! 🎉");
+                    document.getElementById('quiz-section').style.display = 'none';
+                    document.getElementById('start-section').style.display = 'block';
+                }
+            }, 2000);
+        }
+    </script>
+
+</body>
+</html>
